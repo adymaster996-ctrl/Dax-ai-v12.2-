@@ -1,0 +1,18 @@
+{
+  "version": "12.0.0",
+  "title": "Dax AI V12",
+  "changes": [
+    "Removed the login and sign-up screen; Dax opens directly in account-free device mode.",
+    "Device-scoped browser identity keeps server-saved chats separated without accounts.",
+    "Offline encyclopedia lookup searches the matching A-Z knowledge pack and displays available detailed article fields.",
+    "Offline replies now avoid pretending to know facts that are not in the local library.",
+    "Existing Gemini image creation and image download UI/API are preserved.",
+    "Enabled HTTP response compression for faster, smaller transfers without deleting encyclopedia knowledge.",
+    "Updated service-worker cache version."
+  ],
+  "encyclopedia": {
+    "alphabet_coverage": "A-Z",
+    "existing_topics": 51561,
+    "note": "Existing encyclopedia data retained without deleting topic entries."
+  }
+}

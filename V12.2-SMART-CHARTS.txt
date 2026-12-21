@@ -1,0 +1,10 @@
+DAX AI V12.2 — SMART DATA & CHARTS
+
+- Statistical and comparison questions are detected in online chat.
+- Gemini Google Search grounding is requested for detected statistical questions and Deep Research mode.
+- Dax is instructed to verify figures, explain calculations, and return a structured dax-chart block only when reliable figures are available.
+- The chat UI renders bar, line, pie, and doughnut charts using Chart.js.
+- A readable data table is retained as a fallback if the chart library cannot load.
+- Chart labels and numeric data are validated before rendering.
+
+Note: Live data accuracy depends on Gemini Search grounding availability, the selected Gemini model, and the sources returned by Google. No live deployment or API-key test is claimed by this package note.

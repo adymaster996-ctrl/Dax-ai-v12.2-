@@ -1,0 +1,165 @@
+{
+  "version": "12.0.0",
+  "name": "Dax AI V12",
+  "upgrades": [
+    {
+      "id": 103,
+      "name": "Dax Knowledge Graph",
+      "category": "Knowledge & Memory",
+      "description": "Connect related encyclopedia topics using shared keywords and show a local relationship map."
+    },
+    {
+      "id": 104,
+      "name": "Long-Term Conversation Memory",
+      "category": "Knowledge & Memory",
+      "description": "Save and search important conversation details locally on this device."
+    },
+    {
+      "id": 105,
+      "name": "Offline AI Reasoning",
+      "category": "Offline Intelligence",
+      "description": "Build a step-by-step answer from locally available encyclopedia entries and saved notes; show gaps."
+    },
+    {
+      "id": 106,
+      "name": "Smart File Search",
+      "category": "Productivity",
+      "description": "Import text-based files and search their contents locally."
+    },
+    {
+      "id": 107,
+      "name": "Voice Conversation Mode",
+      "category": "Communication",
+      "description": "Use the existing microphone and speech playback capabilities where supported."
+    },
+    {
+      "id": 108,
+      "name": "Dax Screen Assistant",
+      "category": "Communication",
+      "description": "Share a screen or window and preview it locally; screen capture support depends on the browser."
+    },
+    {
+      "id": 109,
+      "name": "Smart Screenshot Reader",
+      "category": "Productivity",
+      "description": "Import a screenshot and inspect its dimensions; OCR text extraction requires a supported OCR service."
+    },
+    {
+      "id": 110,
+      "name": "Offline Translation",
+      "category": "Offline Intelligence",
+      "description": "Use the existing offline phrasebook and saved language packs."
+    },
+    {
+      "id": 111,
+      "name": "Personal Knowledge Vault",
+      "category": "Knowledge & Memory",
+      "description": "Save, tag, search and export useful answers and discoveries."
+    },
+    {
+      "id": 112,
+      "name": "Automatic Chat Summaries",
+      "category": "Knowledge & Memory",
+      "description": "Create a concise summary from text you paste or current chat transcript."
+    },
+    {
+      "id": 113,
+      "name": "AI Fact Checker",
+      "category": "Knowledge & Memory",
+      "description": "Check claims against the local encyclopedia and label unsupported statements."
+    },
+    {
+      "id": 114,
+      "name": "Dax Learning Paths",
+      "category": "Education",
+      "description": "Create a structured step-by-step learning plan for a topic."
+    },
+    {
+      "id": 115,
+      "name": "Interactive Science Lab",
+      "category": "Education",
+      "description": "Run simple local science demonstrations with adjustable values."
+    },
+    {
+      "id": 116,
+      "name": "Coding Error Explainer",
+      "category": "Developer Tools",
+      "description": "Explain common programming errors and suggest debugging checks."
+    },
+    {
+      "id": 117,
+      "name": "Local Website Preview",
+      "category": "Developer Tools",
+      "description": "Preview HTML entered or selected on this device in a sandboxed frame."
+    },
+    {
+      "id": 118,
+      "name": "Smart Clipboard",
+      "category": "Productivity",
+      "description": "Save and search copied snippets locally."
+    },
+    {
+      "id": 119,
+      "name": "AI File Organizer",
+      "category": "Productivity",
+      "description": "Sort selected files into suggested categories; no files are moved automatically."
+    },
+    {
+      "id": 120,
+      "name": "Custom Knowledge Importer",
+      "category": "Knowledge & Memory",
+      "description": "Import text, Markdown and JSON notes into the local knowledge vault."
+    },
+    {
+      "id": 121,
+      "name": "Daily Briefing",
+      "category": "Productivity",
+      "description": "Build a daily overview from tasks and notes you enter."
+    },
+    {
+      "id": 122,
+      "name": "AI Diagram Builder",
+      "category": "Developer Tools",
+      "description": "Create Mermaid flowchart or mind-map source from a simple outline."
+    },
+    {
+      "id": 123,
+      "name": "Device Health Dashboard",
+      "category": "Device Tools",
+      "description": "Show browser-supported storage estimates and device information."
+    },
+    {
+      "id": 124,
+      "name": "Project Workspace",
+      "category": "Productivity",
+      "description": "Keep a local project description, tasks and notes together."
+    },
+    {
+      "id": 125,
+      "name": "Smart Task Breakdown",
+      "category": "Productivity",
+      "description": "Turn a goal into a checklist of manageable steps."
+    },
+    {
+      "id": 126,
+      "name": "AI Debate Simulator",
+      "category": "Education",
+      "description": "Generate structured pro/con prompts for a topic."
+    },
+    {
+      "id": 127,
+      "name": "Dax Self-Test Centre",
+      "category": "Diagnostics",
+      "description": "Run local checks on storage, encyclopedia packs and key browser features."
+    }
+  ],
+  "account_mode": "Account-free; no login or sign-up page. Device-local data is stored in the current browser profile.",
+  "limitations": [
+    "Screen sharing depends on browser support and user permission.",
+    "Screenshot OCR is not bundled; the screenshot tool reports file details rather than extracting text.",
+    "Offline translation depends on the existing installed phrasebook/language packs.",
+    "Offline reasoning and fact checking use locally available reference matches and do not guarantee truth.",
+    "Device RAM and battery-health readings are not exposed by all browsers.",
+    "Voice input and spoken replies depend on browser speech and microphone support."
+  ]
+}

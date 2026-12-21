@@ -1,0 +1,42 @@
+{
+  "version": "12.0.0",
+  "changes": [
+    "Deduplicated encyclopedia entries by normalized title across all packs.",
+    "Deduplicated dictionary headwords.",
+    "Deduplicated legacy feature catalogue names.",
+    "Added 100 standalone browser-side utilities with independent calculations and transformations.",
+    "Added a V12 Standalone Tools launcher.",
+    "Updated application branding and package metadata.",
+    "Added a dedicated searchable Workflow Tools hub containing existing V9, V10, V11, and V11.4 workflow launchers without duplicating their implementations.",
+    "Added a sidebar Temporary Chat shortcut that does not save the conversation.",
+    "Added a separate on-device Private Chat store excluded from normal Chat History."
+  ],
+  "limitations": [
+    "Some browser APIs such as clipboard, speech synthesis, and cryptographic UUID generation depend on browser support and permissions.",
+    "Existing AI-dependent features still require their configured Gemini service and internet access.",
+    "Private Chat separates local chat history but does not encrypt it; online prompts are still sent to the configured AI service."
+  ],
+  "workflow_tools_hub": "Dedicated searchable Workflow Tools section consolidating existing Dax AI, V9 and V11.4 workflow launchers while reusing their original handlers.",
+  "temporary_chat": "Sidebar shortcut starts an unsaved temporary conversation.",
+  "private_chat": "Sidebar shortcut opens a separate locally stored private conversation excluded from normal chat history.",
+  "smart_tutor_offline": "Added built-in offline beginner lessons for pancakes, fruit salad, vegetable fried rice, shoelace tying and square/reef knots. Progress is stored locally; open-ended AI tutoring still requires internet.",
+  "private_chat_pin": "Private Chat now requires a four-digit PIN on first use and each unlock. A salted PBKDF2-SHA256 hash is stored locally; includes a Lock Private Chat control and locks when the page is hidden. This is an app lock, not full device encryption.",
+  "smart_tutor_location": "Smart Tutor is launched from Offline Tools and supports online AI-guided sessions plus bundled offline lessons and local course progress.",
+  "V12.14 additions": [
+    "Dax Command Center",
+    "Smart File Manager",
+    "Knowledge Graph",
+    "Dax Code Assistant",
+    "Daily Planner",
+    "Dax System Monitor",
+    "AI Screenshot Reader",
+    "Smart Notes",
+    "Dax Translator",
+    "AI Diagram Maker",
+    "Offline Search Engine",
+    "Dax Calculator Pro",
+    "Conversation Summarizer",
+    "AI File Converter",
+    "Dax Personal Dashboard"
+  ]
+}

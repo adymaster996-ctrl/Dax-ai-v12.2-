@@ -1,0 +1,12 @@
+Dax AI V12.1 Tutor + Language Teacher + Server Fix
+
+- Fixed the Express request IP crash by removing assignments to the read-only req.ip property in the HTTP and WebSocket request setup.
+- Loaded the Personal Tutor module in the real app page (it had only been referenced inside the code playground example).
+- Added prominent Personal Tutor and Language Teacher buttons to the welcome screen.
+- Added an offline Language Teacher with starter phrase lessons in Spanish, French, Fijian, Hindi, Japanese and Mandarin, pronunciation guides, optional device speech playback, and local progress saving.
+- Added online practice handoff to Dax chat for additional languages and open-ended lessons.
+- Improved the Personal Tutor offline fallback to use the local encyclopedia when it has a matching topic and provide a structured offline study method otherwise.
+- Added the language teacher script to the service worker cache list for repeat offline access after the app has been loaded online once.
+- Set the Gemini chat model default and example to gemini-3.5-flash.
+
+Offline note: Offline lessons are fixed, built-in content. They do not provide unrestricted generative AI. Online Dax chat is used for open-ended tutoring and languages without a built-in pack.

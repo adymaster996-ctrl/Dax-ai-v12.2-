@@ -1,0 +1,6 @@
+Dax AI V12.1 media update
+
+- Existing Gemini AI image generation retained.
+- Video attachments in chat retained (up to 5.8 MB in UI).
+- Added browser-local face position tracking for selected videos; no face identity recognition.
+- Minified JSON assets without deleting records.

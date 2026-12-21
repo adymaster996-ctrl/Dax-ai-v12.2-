@@ -1,0 +1,21 @@
+{
+  "name": "dax-ai-v12",
+  "version": "12.0.0",
+  "private": true,
+  "description": "Dax AI V12 - account-free offline-first assistant with A-Z encyclopedia and 25 upgrades",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "pg": "^8.13.1",
+    "ws": "^8.18.0",
+    "compression": "^1.7.4"
+  }
+}
