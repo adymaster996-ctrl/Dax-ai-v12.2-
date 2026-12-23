@@ -5,7 +5,7 @@
   if (!dialog) return;
   const input=$("faceTrackerInput"), video=$("faceVideo"), canvas=$("faceCanvas");
   const ctx=canvas.getContext("2d"), start=$("faceTrackStart"), stop=$("faceTrackStop"), status=$("faceTrackerStatus");
-  const summaryBtn=$("videoSummaryToChat"), askBtn=$("videoAskToChat"), question=$("videoQuestion");
+  const summaryBtn=$("videoSummaryToChat"), askBtn=$("videoAskToChat"), describeBtn=$("videoFaceDescribeToChat"), question=$("videoQuestion");
   let selectedFile=null;
   let detector=null, raf=0, lastUrl="", running=false, lastTime=-1, tracks=[], nextId=1;
   document.addEventListener("click", e => {
@@ -18,7 +18,7 @@
     if(lastUrl) URL.revokeObjectURL(lastUrl);
     selectedFile=f;
     lastUrl=URL.createObjectURL(f); video.src=lastUrl; video.load();
-    start.disabled=false; summaryBtn.disabled=false; askBtn.disabled=false; status.textContent="Video ready. Start tracking, or send it to Dax AI for analysis.";
+    start.disabled=false; summaryBtn.disabled=false; askBtn.disabled=false; if(describeBtn) describeBtn.disabled=false; status.textContent="Video ready. Start tracking, summarize it, ask a question, or describe visible faces.";
   });
   video.addEventListener("loadedmetadata", () => {
     canvas.width=video.videoWidth||640; canvas.height=video.videoHeight||360;
@@ -77,6 +77,7 @@
     dialog.close();
   }
   summaryBtn.addEventListener("click",()=>sendVideo("Summarize this video in order. Explain the main events, important details, and approximate timestamps. Separate what is clearly visible from anything uncertain."));
+  if(describeBtn) describeBtn.addEventListener("click",()=>sendVideo("Describe the visible faces in this video using only non-sensitive, directly observable details, such as approximate screen position, whether glasses or other visible accessories are present, visible hairstyle, and clothing if shown. Explain what each person appears to be doing and how their position changes through the clip. Do not identify anyone, match them to a real person, infer age, gender, ethnicity, health, personality, or other sensitive traits, or make claims that are not clearly visible."));
   askBtn.addEventListener("click",()=>{
     const q=question.value.trim()||`Describe what is happening around ${video.currentTime.toFixed(1)} seconds in this video.`;
     sendVideo(q+" Use the video as evidence. If I mention a time range, focus on that section and include timestamps where possible. Do not guess details that are not visible.");
