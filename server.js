@@ -16,6 +16,33 @@ const server = http.createServer(app);
 const port = Number(process.env.PORT || 3000);
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
+// ---------- Public frontend files ----------
+// Serve only the browser app's known assets. Do not expose the repository root,
+// server source, environment files, database files, or other private files.
+const PUBLIC_ASSETS = new Set([
+  "styles.css", "app.js", "offline.js", "offline-tools.js", "extra-tools.js",
+  "offline-hub.js", "offline-language.js", "offline-study.js", "online-advanced.js",
+  "mini-arcade.js", "thesaurus.json", "formulas.json", "v9-features.js",
+  "v11-features.json", "dax-self-awareness.json", "v11-tools.js", "tutor.js",
+  "language-teacher.js", "ai-studio.js", "image-creator.js", "face-tracker.js",
+  "v114-features.js", "file-editor.js", "voice.js", "manifest.webmanifest",
+  "encyclopedia-extra.json", "v12-standalone-tools.js", "v12-feature-hub.js",
+  "v12-upgrade-pack.js", "encyclopedia.json", "v10-custom-theme.js", "chat-colours.js",
+  ... "abcdefghijklmnopqrstuvwxyz".split("").map(letter => `encyclopedia-${letter}.json`)
+]);
+const PUBLIC_ICONS = new Set([
+  "icon-192.png", "icon-512.png", "apple-touch-icon.png", "maskable-512.png"
+]);
+app.get("/", (_req, res) => res.sendFile(path.join(__dirname, "index.html")));
+app.get("/:asset", (req, res, next) => {
+  if (!PUBLIC_ASSETS.has(req.params.asset)) return next();
+  res.sendFile(path.join(__dirname, req.params.asset), err => { if (err && !res.headersSent) next(err); });
+});
+app.get("/icons/:icon", (req, res, next) => {
+  if (!PUBLIC_ICONS.has(req.params.icon)) return next();
+  res.sendFile(path.join(__dirname, "icons", req.params.icon), err => { if (err && !res.headersSent) next(err); });
+});
+
 app.set("trust proxy", 1);
 app.use(compression({ threshold: 1024 }));
 app.use(express.json({ limit: "12mb" }));
@@ -422,5 +449,5 @@ server.on("upgrade", (req, socket, head) => {
 });
 
 server.listen(port, () => {
-  console.log(`Dax AI V9 is running at http://localhost:${port}`);
+  console.log(`Dax AI V12.2 is running at http://localhost:${port}`);
 });
