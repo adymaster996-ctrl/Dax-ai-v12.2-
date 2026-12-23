@@ -6,7 +6,8 @@
   "type": "module",
   "scripts": {
     "start": "node server.js",
-    "dev": "node --watch server.js"
+    "dev": "node --watch server.js",
+    "audit:encyclopedia": "node scripts/audit-encyclopedia.mjs"
   },
   "engines": {
     "node": ">=20"
