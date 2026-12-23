@@ -31,7 +31,7 @@ const PUBLIC_ASSETS = new Set([
   ... "abcdefghijklmnopqrstuvwxyz".split("").map(letter => `encyclopedia-${letter}.json`)
 ]);
 const PUBLIC_ICONS = new Set([
-  "icon-192.png", "icon-512.png", "apple-touch-icon.png", "maskable-512.png"
+  "icon-192.png", "icon-512.png", "apple-touch-icon.png", "maskable-512.png", "dax-icon.svg"
 ]);
 app.get("/", (_req, res) => res.sendFile(path.join(__dirname, "index.html")));
 app.get("/:asset", (req, res, next) => {
