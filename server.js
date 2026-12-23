@@ -132,20 +132,33 @@ app.get("/login.html", (_req, res) => res.redirect("/"));
 // ---------- Storage: Postgres when DATABASE_URL is set, otherwise JSON files in DATA_DIR ----------
 const DATABASE_URL = process.env.DATABASE_URL || "";
 let pool = null;
+let storageReady = Promise.resolve();
+let storageInitError = null;
+async function ensureStorageReady() {
+  await storageReady;
+  if (storageInitError) throw storageInitError;
+}
 if (DATABASE_URL) {
   const { default: pg } = await import("pg");
   const local = /@(localhost|127\.0\.0\.1)[:/]/.test(DATABASE_URL);
   pool = new pg.Pool({
     connectionString: DATABASE_URL,
     max: 5,
-    ssl: local || /sslmode=disable/.test(DATABASE_URL) ? false : { rejectUnauthorized: false }
+    ssl: local || /sslmode=disable/.test(DATABASE_URL) ? false : { rejectUnauthorized: false },
+    connectionTimeoutMillis: 8000
   });
-  await pool.query(`
+  // Do not block HTTP startup on an optional database. Health checks and the
+  // AI endpoints must come online even if Postgres is temporarily unavailable.
+  storageReady = pool.query(`
     CREATE TABLE IF NOT EXISTS chats (
       owner TEXT NOT NULL, id TEXT NOT NULL, title TEXT NOT NULL, updated BIGINT NOT NULL, messages JSONB NOT NULL,
       PRIMARY KEY (owner, id)
-    );`);
-  console.log("Storage: Postgres (DATABASE_URL)");
+    );`).then(() => {
+      console.log("Storage: Postgres (DATABASE_URL)");
+    }).catch(error => {
+      storageInitError = error;
+      console.error("Postgres initialization failed; server remains available:", error.message);
+    });
 } else {
   console.log(`Storage: files in ${DATA_DIR} (set DATABASE_URL to keep data across host restarts)`);
 }
@@ -169,11 +182,13 @@ function writeStore(owner, store) {
 
 const db = {
   async list(owner) {
+    if (pool) await ensureStorageReady();
     if (pool) return (await pool.query("SELECT id, title, updated FROM chats WHERE owner=$1 ORDER BY updated DESC", [owner])).rows
       .map(r => ({ id: r.id, title: r.title, updated: Number(r.updated) }));
     return Object.values(readStore(owner).chats).map(({ id, title, updated }) => ({ id, title, updated })).sort((a, b) => b.updated - a.updated);
   },
   async get(owner, id) {
+    if (pool) await ensureStorageReady();
     if (pool) {
       const r = (await pool.query("SELECT id, title, updated, messages FROM chats WHERE owner=$1 AND id=$2", [owner, id])).rows[0];
       return r ? { id: r.id, title: r.title, updated: Number(r.updated), messages: r.messages } : null;
@@ -181,6 +196,7 @@ const db = {
     return readStore(owner).chats[id] || null;
   },
   async put(owner, chat) {
+    if (pool) await ensureStorageReady();
     if (pool) {
       await pool.query(
         `INSERT INTO chats (owner, id, title, updated, messages) VALUES ($1,$2,$3,$4,$5::jsonb)
@@ -194,6 +210,7 @@ const db = {
     return true;
   },
   async remove(owner, id) {
+    if (pool) await ensureStorageReady();
     if (pool) { await pool.query("DELETE FROM chats WHERE owner=$1 AND id=$2", [owner, id]); return; }
     const store = readStore(owner);
     if (store.chats[id]) { delete store.chats[id]; writeStore(owner, store); }
