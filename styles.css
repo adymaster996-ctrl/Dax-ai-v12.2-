@@ -518,3 +518,9 @@ body[data-theme="light"] .answer-content{color:var(--chat-assistant-text, #30344
 .dax-chart-table th,.dax-chart-table td{padding:7px 9px;border-bottom:1px solid var(--border,rgba(128,128,128,.2));text-align:left}
 .dax-chart-table th{font-weight:650}
 .dax-chart-note{font-size:.8rem;opacity:.75;margin:8px 0 0}
+
+/* Compact, aligned learning launchers. */
+.learning-launchers{grid-template-columns:1fr;gap:10px;margin-top:14px}
+.learning-launchers .suggestion{justify-content:flex-start;gap:12px;min-height:76px;padding:13px 16px}
+.learning-launchers .suggestion>span:first-child{flex:0 0 34px;width:34px;text-align:center;font-size:20px}
+.learning-launchers .suggestion>span:nth-child(2){flex:1;min-width:0}
