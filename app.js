@@ -5,7 +5,8 @@ const welcome = $("welcome"), sendBtn = $("sendBtn"), dialog = $("setupDialog");
 let me = { type: "user", remaining: null, unlimited: true };
 let netOnline = navigator.onLine;   // real connection state (wifi AND server reachable); see "Connection detection" below
 let forceOffline = false; try { forceOffline = localStorage.getItem("dax_force_offline") === "1"; } catch {}   // manual Offline mode switch
-const isOnline = () => !forceOffline && netOnline && navigator.onLine;
+// Device internet state is separate from Dax server availability.
+const isOnline = () => !forceOffline && navigator.onLine;
 window.daxIsOnline = () => isOnline(); let chats = [];               // [{id, title, updated}]
 let current = newChat();      // {id, title, messages:[{role, content}], updated}
 
@@ -649,8 +650,7 @@ async function sendMessage(raw, photo, file) {
       turn.remove(); restoreDraft(raw, photo, file);
       welcome.hidden = current.messages.length > 0;
       toast("Stopped.");
-    } else if (!isOnline() || (e instanceof TypeError && !sent)) {
-      setNet(false);   // the server can't be reached: switch to offline mode automatically
+    } else if (forceOffline || !navigator.onLine) {
       sent = await offlineTurn(turn, text, photo, file, uid, aid);
     } else {
       appendAnswer(turn, { content: `Couldn't reach the app server. Make sure it is running, then try again. ${e.message}`, error: true });
