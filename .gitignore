@@ -1,0 +1,8 @@
+# Secrets and local runtime data
+.env
+.env.*
+!.env.example
+data/
+node_modules/
+npm-debug.log*
+.DS_Store
