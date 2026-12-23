@@ -139,26 +139,33 @@ async function ensureStorageReady() {
   if (storageInitError) throw storageInitError;
 }
 if (DATABASE_URL) {
-  const { default: pg } = await import("pg");
-  const local = /@(localhost|127\.0\.0\.1)[:/]/.test(DATABASE_URL);
-  pool = new pg.Pool({
-    connectionString: DATABASE_URL,
-    max: 5,
-    ssl: local || /sslmode=disable/.test(DATABASE_URL) ? false : { rejectUnauthorized: false },
-    connectionTimeoutMillis: 8000
-  });
-  // Do not block HTTP startup on an optional database. Health checks and the
-  // AI endpoints must come online even if Postgres is temporarily unavailable.
-  storageReady = pool.query(`
-    CREATE TABLE IF NOT EXISTS chats (
-      owner TEXT NOT NULL, id TEXT NOT NULL, title TEXT NOT NULL, updated BIGINT NOT NULL, messages JSONB NOT NULL,
-      PRIMARY KEY (owner, id)
-    );`).then(() => {
-      console.log("Storage: Postgres (DATABASE_URL)");
-    }).catch(error => {
-      storageInitError = error;
-      console.error("Postgres initialization failed; server remains available:", error.message);
+  // PostgreSQL is optional. A missing driver must not stop the web server.
+  try {
+    const { default: pg } = await import("pg");
+    const local = /@(localhost|127\.0\.0\.1)[:/]/.test(DATABASE_URL);
+    pool = new pg.Pool({
+      connectionString: DATABASE_URL,
+      max: 5,
+      ssl: local || /sslmode=disable/.test(DATABASE_URL) ? false : { rejectUnauthorized: false },
+      connectionTimeoutMillis: 8000
     });
+    // Do not block HTTP startup on an optional database. Health checks and the
+    // AI endpoints must come online even if Postgres is temporarily unavailable.
+    storageReady = pool.query(`
+      CREATE TABLE IF NOT EXISTS chats (
+        owner TEXT NOT NULL, id TEXT NOT NULL, title TEXT NOT NULL, updated BIGINT NOT NULL, messages JSONB NOT NULL,
+        PRIMARY KEY (owner, id)
+      );`).then(() => {
+        console.log("Storage: Postgres (DATABASE_URL)");
+      }).catch(error => {
+        storageInitError = error;
+        console.error("Postgres initialization failed; server remains available:", error.message);
+      });
+  } catch (error) {
+    storageInitError = error;
+    pool = null;
+    console.error("Postgres driver unavailable; server remains available:", error.message);
+  }
 } else {
   console.log(`Storage: files in ${DATA_DIR} (set DATABASE_URL to keep data across host restarts)`);
 }
