@@ -128,6 +128,7 @@ grid.addEventListener('click',e=>{let b=e.target.closest('[data-tool]');if(!b)re
 dialog.querySelector('#daxV12Run').addEventListener('click',()=>{if(!active)return;try{last=String(active.run(dialog.querySelector('#daxV12Input').value));dialog.querySelector('#daxV12Output').textContent=last;}catch(e){last='';dialog.querySelector('#daxV12Output').textContent='Check your input: '+(e.message||'Unable to process this value.');}});
 dialog.querySelector('#daxV12Copy').addEventListener('click',async()=>{if(!last)return;try{await navigator.clipboard.writeText(last);dialog.querySelector('#daxV12Copy').textContent='Copied';setTimeout(()=>dialog.querySelector('#daxV12Copy').textContent='Copy result',1200);}catch{dialog.querySelector('#daxV12Output').textContent+='\n\nClipboard access is unavailable; select and copy the result manually.';}});
 search.addEventListener('input',render);dialog.querySelector('#daxV12Close').addEventListener('click',()=>dialog.close());
-let launch=document.createElement('button');launch.id='daxV12ToolsBtn';launch.type='button';launch.className='side-row';launch.innerHTML='<span class="lbl">🧩 V12 Standalone Tools</span>';let offline=document.getElementById('offlineToolsBtn');if(offline?.parentElement)offline.parentElement.insertBefore(launch,offline.nextSibling);else document.body.prepend(launch);launch.addEventListener('click',()=>{render();dialog.showModal();});
+// Sidebar launcher removed; standalone tools code remains available elsewhere.
+dialog.showModal();});
 window.daxV12Tools={count:tools.length,open:()=>{render();dialog.showModal();}};
 })();
