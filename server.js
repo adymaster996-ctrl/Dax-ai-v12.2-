@@ -34,6 +34,9 @@ const PUBLIC_ICONS = new Set([
   "icon-192.png", "icon-512.png", "apple-touch-icon.png", "maskable-512.png", "dax-icon.svg"
 ]);
 app.get("/", (_req, res) => res.sendFile(path.join(__dirname, "index.html")));
+// Android-inspired Dax interface, served by the same origin as the AI API.
+app.get("/android", (_req, res) => res.sendFile(path.join(__dirname, "dax-ai-android-interface", "index.html")));
+app.use("/android", express.static(path.join(__dirname, "dax-ai-android-interface"), { fallthrough: true }));
 app.get("/:asset", (req, res, next) => {
   if (!PUBLIC_ASSETS.has(req.params.asset)) return next();
   res.sendFile(path.join(__dirname, req.params.asset), err => { if (err && !res.headersSent) next(err); });
