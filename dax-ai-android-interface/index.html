@@ -13,4 +13,45 @@
 <div class="card project"><div class="projecttop"><span class="projecticon">🌐</span><span class="tag">Browser</span></div><div><b>Dax Browser</b><p>Your browser with Dax AI built into the experience.</p></div></div>
 <div class="card project"><div class="projecttop"><span class="projecticon">🏛️</span><span class="tag">Game</span></div><div><b>Shadows of Empire</b><p>Your offline, single-player ancient-city adventure.</p></div></div>
 <div class="card project"><div class="projecttop"><span class="projecticon">＋</span><span class="tag">Workspace</span></div><div><b>New project</b><p>Keep another idea or project here.</p></div></div></div><button class="newproject" onclick="alert('Project creation is a placeholder in this prototype.')">＋　Create a project</button></section><footer>Dax AI interface prototype · Android-inspired, not Android 17 itself.</footer></main>
-<script>function showScreen(which){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(which).classList.add('active');document.getElementById('homeTab').classList.toggle('active',which==='home');document.getElementById('projectsTab').classList.toggle('active',which==='projects')}function tick(){let d=new Date(),h=d.getHours()%12||12,m=String(d.getMinutes()).padStart(2,'0');document.getElementById('clock').textContent=h+':'+m;document.getElementById('time').textContent=h+':'+m;document.getElementById('date').textContent=d.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'})}tick();setInterval(tick,15000);if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));</script></body></html>
+<script>function showScreen(which){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(which).classList.add('active');document.getElementById('homeTab').classList.toggle('active',which==='home');document.getElementById('projectsTab').classList.toggle('active',which==='projects')}function tick(){let d=new Date(),h=d.getHours()%12||12,m=String(d.getMinutes()).padStart(2,'0');document.getElementById('clock').textContent=h+':'+m;document.getElementById('time').textContent=h+':'+m;document.getElementById('date').textContent=d.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'})}tick();setInterval(tick,15000);if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));</script>
+<style>
+#daxLivePanel{display:none;margin:14px 0;padding:16px;border:1px solid #ffffff24;border-radius:20px;background:#151b2b;color:#f4f6ff;white-space:pre-wrap;line-height:1.55;max-height:42vh;overflow:auto}
+#daxLivePanel.show{display:block}.dax-live-status{font-size:12px;color:#9ba8c8;margin-bottom:8px}.dax-live-error{color:#ffb4ab}
+.search{cursor:text}.search input{min-width:0}
+</style>
+<script>
+(() => {
+ const search=document.querySelector('.search input');
+ const widget=document.querySelector('.dax');
+ const panel=document.createElement('section'); panel.id='daxLivePanel';
+ document.querySelector('.search').insertAdjacentElement('afterend',panel);
+ const status=document.createElement('div');status.className='dax-live-status';panel.append(status);
+ const output=document.createElement('div');panel.append(output);
+ let busy=false;
+ async function askDax(){
+   const message=search.value.trim(); if(!message||busy)return;
+   busy=true;panel.classList.add('show');status.textContent='Connecting to Dax AI…';output.textContent='Thinking…';output.classList.remove('dax-live-error');
+   try{
+     const health=await fetch('/api/health',{credentials:'same-origin'}).then(r=>r.ok?r.json():Promise.reject(new Error('Dax server is unavailable.')));
+     if(!health.ok)throw new Error('Dax AI server is unavailable.');
+     if(!health.configured?.gemini)throw new Error('The Dax server is online, but its AI provider is not configured yet. The server needs its Gemini API key.');
+     status.textContent='Dax AI · Online';
+     const response=await fetch('/api/chat',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({message,style:'all-around',history:[]})});
+     const data=await response.json();
+     if(!response.ok)throw new Error(data.error||'Dax AI could not answer.');
+     output.textContent=data.combined||'Dax AI returned an empty response.';
+   }catch(error){status.textContent='Dax AI connection issue';output.textContent=error.message;output.classList.add('dax-live-error');}
+   finally{busy=false;}
+ }
+ search.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();askDax();}});
+ widget.style.cursor='pointer';widget.setAttribute('role','button');widget.setAttribute('tabindex','0');
+ widget.addEventListener('click',()=>{search.focus();search.placeholder='Ask Dax AI anything, then press Enter';});
+ widget.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();search.focus();}});
+ fetch('/api/health',{credentials:'same-origin'}).then(r=>r.json()).then(data=>{
+   const p=document.createElement('small');p.className='muted';
+   p.textContent=data.configured?.gemini?' · AI engine connected':' · AI engine needs server setup';
+   widget.querySelector('p')?.append(p);
+ }).catch(()=>{});
+})();
+</script>
+</body></html>
