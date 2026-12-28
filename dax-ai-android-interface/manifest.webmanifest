@@ -1,6 +1,6 @@
 {
-  "name": "Dax AI Home",
-  "short_name": "Dax AI",
+  "name": "Interface",
+  "short_name": "Interface",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
