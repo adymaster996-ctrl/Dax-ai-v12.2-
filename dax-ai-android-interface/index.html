@@ -1,71 +1,60 @@
 <!doctype html>
-<html lang="en">
-<head>
+<html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#11172b"><link rel="manifest" href="/android/manifest.webmanifest">
-<title>Dax AI — Home</title>
+<meta name="theme-color" content="#10162b"><link rel="manifest" href="/android/manifest.webmanifest"><title>Dax Phone</title>
 <style>
-:root{color-scheme:dark;--ink:#f7f8ff;--muted:#b9c3dc;--glass:#ffffff12;--line:#ffffff22;--accent:#a99bff}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:env(safe-area-inset-top) 16px env(safe-area-inset-bottom);font-family:Roboto,"Arial",sans-serif;color:var(--ink);background:radial-gradient(ellipse at 12% 8%,#4656a0 0,transparent 42%),radial-gradient(ellipse at 90% 78%,#573b86 0,transparent 44%),linear-gradient(145deg,#10182f,#171329)}
-header{height:62px;max-width:940px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px}.brand{font-weight:800;letter-spacing:.4px}.topcontrols{display:flex;gap:6px}.topbtn{border:1px solid var(--line);background:#ffffff10;color:var(--ink);padding:9px 14px;border-radius:22px;font-weight:700}.topbtn.active{background:#eeeaff;color:#24213e}
-main{max-width:940px;margin:auto;padding:10px 0 28px}.screen{display:none}.screen.active{display:block}.card{background:var(--glass);border:1px solid var(--line);border-radius:23px;padding:17px;backdrop-filter:blur(18px);box-shadow:0 10px 35px #05091a35}
-.topgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.clock{font-size:clamp(40px,8vw,62px);font-weight:300;letter-spacing:-2px}.muted{color:var(--muted)}.weather{display:flex;align-items:center;justify-content:space-between}.weather strong{font-size:32px}
-.section{display:flex;justify-content:space-between;align-items:center;margin:22px 3px 12px}h1{font-size:28px;margin:18px 3px 6px}h2{font-size:17px;margin:0}.hint{font-size:12px;color:var(--muted)}
-.dax{display:flex;align-items:center;gap:13px;cursor:pointer}.spark{width:48px;height:48px;border-radius:16px;display:grid;place-items:center;background:linear-gradient(135deg,#8a7bff,#46c7ff);font-size:25px;flex-shrink:0}.dax p,.project p{margin:5px 0 0;font-size:13px;color:var(--muted);line-height:1.45}
-.search{display:flex;align-items:center;gap:10px;background:#f5f6ff;color:#20263a;border-radius:28px;padding:13px 17px;margin:17px 0 20px}.search input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:#20263a;font-size:15px}.search button{border:0;background:transparent;font-size:19px;color:#343953}
-.apps{display:grid;grid-template-columns:repeat(4,1fr);gap:18px 8px}.app{border:0;background:transparent;color:var(--ink);text-align:center;font:inherit;font-size:12px;cursor:pointer;padding:0}.ico{width:56px;height:56px;margin:0 auto 7px;border-radius:18px;display:grid;place-items:center;background:linear-gradient(145deg,#ffffff35,#ffffff12);border:1px solid #ffffff2b;font-size:25px}.app:active .ico{transform:scale(.95)}
-.projectgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.project{min-height:142px;display:flex;flex-direction:column;justify-content:space-between}.projecttop{display:flex;align-items:center;justify-content:space-between}.projecticon{font-size:27px}.tag{font-size:10px;border-radius:20px;background:#ffffff18;padding:5px 8px;color:#dce4ff}.project-action{cursor:pointer;text-align:left;color:var(--ink)}
-.action{width:100%;border:1px dashed #ffffff55;background:#ffffff0b;color:#fff;border-radius:20px;padding:16px;margin-top:12px;font-size:14px;cursor:pointer}
-#daxLivePanel{display:none;margin:14px 0;padding:16px;border:1px solid var(--line);border-radius:20px;background:#111827;color:#f4f6ff;white-space:pre-wrap;line-height:1.55;max-height:42vh;overflow:auto}#daxLivePanel.show{display:block}.dax-live-status{font-size:12px;color:#aab6d5;margin-bottom:8px}.error{color:#ffb4ab}
-footer{text-align:center;color:#aeb8d4;font-size:11px;padding:25px 0}
-@media(max-width:520px){header{font-size:11px}.topbtn{padding:8px 11px}.card{padding:14px}.apps{gap:15px 4px}.ico{width:51px;height:51px}.projectgrid{grid-template-columns:1fr}}
-</style>
-</head>
-<body>
-<header><span class="brand">✦ DAX AI</span><nav class="topcontrols" aria-label="Screens"><button class="topbtn active" id="homeTab" onclick="showScreen('home')">Home</button><button class="topbtn" id="projectsTab" onclick="showScreen('projects')">Projects</button></nav><span id="status">● Ready</span></header>
-<main>
+:root{color-scheme:dark;--ink:#fff;--muted:#c5cbe0;--glass:#ffffff17;--line:#ffffff25}*{box-sizing:border-box}
+body{margin:0;min-height:100svh;background:#090d18;color:var(--ink);font-family:Roboto,"Arial",sans-serif}
+.phone{position:relative;min-height:100svh;max-width:480px;margin:auto;overflow:hidden;background:radial-gradient(ellipse at 15% 18%,#6c69b8 0,transparent 38%),radial-gradient(ellipse at 90% 68%,#9a5d9b 0,transparent 38%),linear-gradient(155deg,#182b50 0%,#242044 48%,#10182c 100%);padding:env(safe-area-inset-top) 18px env(safe-area-inset-bottom);isolation:isolate}
+.phone:before{content:"";position:absolute;inset:0;z-index:-1;opacity:.18;background:radial-gradient(ellipse at 50% 100%,#c4b7ff 0,transparent 50%)}
+.statusbar{height:35px;display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:700}.statusright{display:flex;gap:7px;align-items:center}
+.switcher{display:flex;justify-content:center;margin:7px 0 0}.switcher button{border:0;background:#ffffff18;color:#e9eaff;padding:8px 16px;font-size:12px;font-weight:700}.switcher button:first-child{border-radius:18px 0 0 18px}.switcher button:last-child{border-radius:0 18px 18px 0}.switcher button.active{background:#f2efff;color:#272344}
+.screen{display:none;min-height:calc(100svh - 105px);padding-bottom:18px}.screen.active{display:flex;flex-direction:column}
+.clockarea{text-align:center;padding:28px 0 18px}.clock{font-size:clamp(58px,17vw,82px);font-weight:300;letter-spacing:-4px;line-height:1}.date{font-size:14px;color:#e2e4f7;margin-top:8px}
+.widget{background:#ffffff1b;border:1px solid #ffffff27;backdrop-filter:blur(20px);border-radius:25px;padding:16px;box-shadow:0 12px 30px #080b1d30}.widgetrow{display:flex;align-items:center;gap:13px}.aiorb{height:49px;width:49px;flex:none;border-radius:17px;display:grid;place-items:center;background:linear-gradient(135deg,#9b8aff,#50d4ff);font-size:25px}.widget p{font-size:12px;color:var(--muted);margin:5px 0 0;line-height:1.4}
+.search{display:flex;gap:10px;align-items:center;margin:16px 0;background:#f6f5ff;color:#252943;border-radius:28px;padding:13px 16px}.search input{border:0;outline:0;background:transparent;color:#252943;min-width:0;flex:1;font-size:14px}.search button{border:0;background:transparent;color:#252943;font-size:18px}
+.apps{display:grid;grid-template-columns:repeat(4,1fr);gap:19px 8px;margin:14px 0 18px}.app{border:0;background:transparent;color:white;text-align:center;font-size:11px;cursor:pointer;padding:0}.appicon{height:55px;width:55px;margin:0 auto 7px;border-radius:19px;display:grid;place-items:center;font-size:25px;background:linear-gradient(145deg,#ffffff42,#ffffff16);border:1px solid #ffffff35;box-shadow:0 6px 15px #080b1c33}
+.dock{margin-top:auto;border:1px solid #ffffff22;background:#ffffff20;backdrop-filter:blur(24px);border-radius:27px;padding:13px 8px;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.dock .appicon{margin-bottom:0;background:#ffffff24}
+.panel{display:none;background:#101628f2;border:1px solid #ffffff25;border-radius:22px;padding:14px;margin:10px 0;white-space:pre-wrap;max-height:30vh;overflow:auto;font-size:13px}.panel.show{display:block}.panel small{display:block;color:#aeb9da;margin-bottom:7px}
+.projects-head{padding:35px 2px 18px}.projects-head h1{font-size:30px;margin:0 0 7px}.projects-head p{font-size:13px;color:var(--muted);margin:0}
+.projectgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.project{min-height:140px;text-align:left;color:white;border:1px solid #ffffff25;background:#ffffff17;border-radius:22px;padding:15px;display:flex;flex-direction:column;justify-content:space-between}.project span{font-size:26px}.project small{color:var(--muted);line-height:1.4}.create{margin-top:12px;border:1px dashed #ffffff55;background:#ffffff0d;color:white;border-radius:20px;padding:16px}
+.navbar{height:30px;display:flex;align-items:center;justify-content:center;gap:42px;margin-top:auto}.navkey{width:38px;height:4px;border-radius:8px;background:#ffffffcc}.navcircle{width:18px;height:18px;border:2px solid #ffffffb0;border-radius:50%}
+.shade{display:none;position:absolute;z-index:5;inset:0;background:#11182af5;backdrop-filter:blur(25px);padding:25px 20px}.shade.open{display:block}.shadehead{display:flex;justify-content:space-between;align-items:center}.quicktiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:25px 0}.quicktiles button{padding:17px;border:1px solid #ffffff20;border-radius:18px;background:#ffffff16;color:white;text-align:left}.closeShade{border:0;background:#ffffff20;color:white;border-radius:20px;padding:9px 13px}
+@media(min-width:600px){.phone{min-height:100svh}.screen{min-height:calc(100svh - 105px)}}
+</style></head><body><div class="phone">
+<header class="statusbar"><span id="miniTime">9:41</span><span class="statusright"><span>◈</span><span>▮▮▮</span><span>▰</span></span></header>
+<div class="switcher"><button id="homeTab" class="active" onclick="showScreen('home')">HOME</button><button id="projectsTab" onclick="showScreen('projects')">PROJECTS</button></div>
 <section id="home" class="screen active">
-<div class="topgrid"><div class="card"><div class="clock" id="clock">--:--</div><div class="muted" id="date">Today</div></div><div class="card weather"><div><div class="muted">Weather</div><div>Suva, Fiji</div><small class="muted">Preview</small></div><strong>☀️</strong></div></div>
-<div class="section"><h2>Widgets</h2><span class="hint">Your Dax home</span></div>
-<button class="card dax" id="daxWidget" style="width:100%;text-align:left;color:inherit;font:inherit"><span class="spark">✦</span><span><b>Dax AI · Main system</b><p>Your central AI for chat, research and knowledge. Tap to open Dax AI.</p></span></button>
-<div class="search"><span>⌕</span><input id="askInput" placeholder="Search apps or ask Dax AI…" aria-label="Search apps or ask Dax AI"><button id="askButton" aria-label="Send question">➤</button></div>
-<div id="daxLivePanel" aria-live="polite"><div class="dax-live-status"></div><div class="answer"></div></div>
-<div class="section"><h2>All apps</h2><span class="hint">Home screen 1</span></div>
-<div class="apps" id="apps">
-<button class="app" data-name="Dax AI" data-action="ai"><span class="ico">✦</span>Dax AI</button>
-<button class="app" data-name="Dax Browser" data-action="browser"><span class="ico">🌐</span>Dax Browser</button>
-<button class="app" data-name="Messages"><span class="ico">💬</span>Messages</button><button class="app" data-name="Camera"><span class="ico">📷</span>Camera</button>
-<button class="app" data-name="Photos"><span class="ico">🖼️</span>Photos</button><button class="app" data-name="Settings"><span class="ico">⚙️</span>Settings</button>
-<button class="app" data-name="Files"><span class="ico">📁</span>Files</button><button class="app" data-name="Music"><span class="ico">🎵</span>Music</button>
-<button class="app" data-name="Calendar"><span class="ico">📅</span>Calendar</button><button class="app" data-name="Maps"><span class="ico">🗺️</span>Maps</button>
-<button class="app" data-name="Library"><span class="ico">📚</span>Library</button><button class="app" data-name="Calculator"><span class="ico">🧮</span>Calculator</button>
+<div class="clockarea"><div class="clock" id="clock">9:41</div><div class="date" id="date">Today</div></div>
+<div class="widget" style="display:flex;justify-content:space-between;align-items:center"><div><small style="color:#d4d8ee">WEATHER · FIJI</small><div style="font-size:21px;margin-top:5px">Suva</div><small style="color:#c5cbe0">Weather preview</small></div><span style="font-size:34px">☀️</span></div>
+<div class="widget widgetrow" id="daxWidget" style="margin-top:12px;cursor:pointer"><div class="aiorb">✦</div><div><b>Dax AI</b><p>Your main AI system. Ask, research, learn and create.</p></div><span style="margin-left:auto">›</span></div>
+<div class="search"><span>⌕</span><input id="askInput" placeholder="Search or ask Dax AI…" aria-label="Search or ask Dax AI"><button id="askButton">➤</button></div>
+<div id="daxPanel" class="panel"><small>DAX AI</small><div class="answer"></div></div>
+<div class="apps">
+<button class="app" data-app="ai"><span class="appicon">✦</span>Dax AI</button><button class="app" data-app="browser"><span class="appicon">🌐</span>Browser</button><button class="app" data-app="messages"><span class="appicon">💬</span>Messages</button><button class="app" data-app="camera"><span class="appicon">📷</span>Camera</button>
+<button class="app" data-app="photos"><span class="appicon">🖼️</span>Photos</button><button class="app" data-app="settings"><span class="appicon">⚙️</span>Settings</button><button class="app" data-app="files"><span class="appicon">📁</span>Files</button><button class="app" data-app="music"><span class="appicon">🎵</span>Music</button>
+<button class="app" data-app="calendar"><span class="appicon">📅</span>Calendar</button><button class="app" data-app="maps"><span class="appicon">🗺️</span>Maps</button><button class="app" data-app="library"><span class="appicon">📚</span>Library</button><button class="app" data-app="calculator"><span class="appicon">🧮</span>Calculator</button>
 </div>
+<div class="dock"><button class="app" data-app="phone"><span class="appicon">☎️</span></button><button class="app" data-app="messages"><span class="appicon">💬</span></button><button class="app" data-app="browser"><span class="appicon">🌐</span></button><button class="app" data-app="camera"><span class="appicon">📷</span></button></div>
 </section>
-<section id="projects" class="screen">
-<h1>Projects</h1><p class="muted" style="margin:0 3px 18px">A separate workspace for your Dax projects.</p>
-<div class="card dax" style="cursor:default"><span class="spark">✦</span><span><b>Dax AI Project Assistant</b><p>Your main AI system powers this workspace.</p></span></div>
-<div class="section"><h2>Your projects</h2><span class="hint">Screen 2</span></div>
-<div class="projectgrid" id="projectGrid">
-<button class="card project project-action" data-open="ai"><span class="projecttop"><span class="projecticon">🤖</span><span class="tag">Main AI</span></span><span><b>Dax AI V12.2</b><p>Main AI system and knowledge engine.</p></span></button>
-<button class="card project project-action" data-open="browser"><span class="projecttop"><span class="projecticon">🌐</span><span class="tag">Browser</span></span><span><b>Dax Browser</b><p>Browser project with Dax AI features.</p></span></button>
+<section id="projects" class="screen"><div class="projects-head"><h1>Projects</h1><p>Your second screen. Your work, tools and ideas.</p></div>
+<div class="widget widgetrow"><div class="aiorb">✦</div><div><b>Dax AI Project Assistant</b><p>Dax AI V12.2 powers your workspace.</p></div></div>
+<div style="margin:22px 2px 12px;font-weight:700">Your projects</div><div class="projectgrid" id="projectGrid">
+<button class="project" data-open="ai"><span>🤖</span><b>Dax AI V12.2</b><small>Main AI system and knowledge engine.</small></button>
+<button class="project" data-open="browser"><span>🌐</span><b>Dax Browser</b><small>Browser project with Dax AI features.</small></button>
+</div><button class="create" id="createProject">＋　New project</button></section>
+<div class="navbar"><div class="navkey"></div><div class="navcircle"></div></div>
+<div class="shade" id="shade"><div class="shadehead"><div><div id="shadeTime" style="font-size:42px">9:41</div><div id="shadeDate" style="color:#bdc7df"></div></div><button class="closeShade" id="closeShade">Close ✕</button></div><div class="quicktiles"><button>◉　Wi-Fi<br><small>Quick setting preview</small></button><button>◐　Bluetooth<br><small>Quick setting preview</small></button><button>☾　Do Not Disturb<br><small>Quick setting preview</small></button><button>✈　Airplane mode<br><small>Quick setting preview</small></button></div><p style="color:#aeb9d5;font-size:12px">Dax Phone interface · Quick settings are a visual prototype.</p></div>
 </div>
-<button class="action" id="newProject">＋　Create a project</button>
-</section>
-<footer>Dax AI interface · Android-inspired design · Not a replacement Android operating system</footer>
-</main>
 <script>
 function showScreen(which){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(which).classList.add('active');document.getElementById('homeTab').classList.toggle('active',which==='home');document.getElementById('projectsTab').classList.toggle('active',which==='projects')}
-function tick(){const d=new Date(),h=d.getHours()%12||12,m=String(d.getMinutes()).padStart(2,'0');document.getElementById('clock').textContent=h+':'+m;document.getElementById('date').textContent=d.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'})}tick();setInterval(tick,15000);
-const panel=document.getElementById('daxLivePanel'),statusLine=panel.querySelector('.dax-live-status'),answer=panel.querySelector('.answer'),input=document.getElementById('askInput');let busy=false;
-async function askDax(){const message=input.value.trim();if(!message||busy)return;busy=true;panel.classList.add('show');statusLine.textContent='Connecting to Dax AI…';answer.textContent='Thinking…';answer.classList.remove('error');try{const health=await fetch('/api/health',{credentials:'same-origin'}).then(r=>r.ok?r.json():Promise.reject(new Error('Dax server is unavailable.')));if(!health.ok)throw new Error('Dax AI server is unavailable.');if(!health.configured?.gemini)throw new Error('Dax AI server is online, but its AI provider still needs to be configured.');statusLine.textContent='Dax AI · Online';const res=await fetch('/api/chat',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({message,style:'all-around',history:[]})});const data=await res.json();if(!res.ok)throw new Error(data.error||'Dax AI could not answer.');answer.textContent=data.combined||'Dax AI returned an empty response.';}catch(e){statusLine.textContent='Connection issue';answer.textContent=e.message;answer.classList.add('error');}finally{busy=false;}}
-document.getElementById('askButton').addEventListener('click',askDax);input.addEventListener('keydown',e=>{if(e.key==='Enter')askDax()});
-function openApp(which){if(which==='ai'){location.href='/';return;}if(which==='browser'){location.href='https://dax-ai-browser-beta.onrender.com';return;}}
-document.getElementById('daxWidget').addEventListener('click',()=>{input.focus();input.placeholder='Ask Dax AI anything, then press Enter…';});
-document.querySelectorAll('[data-action]').forEach(b=>b.addEventListener('click',()=>openApp(b.dataset.action)));
-document.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>openApp(b.dataset.open)));
-document.querySelectorAll('.app:not([data-action])').forEach(b=>b.addEventListener('click',()=>{input.value='Open '+b.dataset.name;panel.classList.add('show');statusLine.textContent='App shortcut';answer.textContent=b.dataset.name+' is a visual shortcut in this interface. It is not connected to a device app yet.';}));
-document.getElementById('newProject').addEventListener('click',()=>{const name=prompt('Name your project:');if(!name||!name.trim())return;const card=document.createElement('div');card.className='card project';const top=document.createElement('div');top.className='projecttop';top.innerHTML='<span class="projecticon">📌</span><span class="tag">Project</span>';const info=document.createElement('div'),title=document.createElement('b'),desc=document.createElement('p');title.textContent=name.trim();desc.textContent='Your new project space.';info.append(title,desc);card.append(top,info);document.getElementById('projectGrid').append(card);});
+function tick(){const d=new Date(),h=d.getHours()%12||12,m=String(d.getMinutes()).padStart(2,'0'),t=h+':'+m;document.getElementById('clock').textContent=t;document.getElementById('miniTime').textContent=t;document.getElementById('shadeTime').textContent=t;document.getElementById('date').textContent=d.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'});document.getElementById('shadeDate').textContent=d.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})}tick();setInterval(tick,15000);
+const shade=document.getElementById('shade');document.querySelector('.statusbar').addEventListener('click',()=>shade.classList.add('open'));document.getElementById('closeShade').addEventListener('click',()=>shade.classList.remove('open'));
+const input=document.getElementById('askInput'),panel=document.getElementById('daxPanel'),answer=panel.querySelector('.answer');let busy=false;
+async function askDax(){const message=input.value.trim();if(!message||busy)return;busy=true;panel.classList.add('show');answer.textContent='Connecting to Dax AI…';try{const h=await fetch('/api/health',{credentials:'same-origin'}).then(r=>r.ok?r.json():Promise.reject(Error('Dax server unavailable.')));if(!h.ok)throw Error('Dax AI server unavailable.');if(!h.configured?.gemini)throw Error('Dax AI provider needs server configuration.');const r=await fetch('/api/chat',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({message,style:'all-around',history:[]})});const data=await r.json();if(!r.ok)throw Error(data.error||'Dax AI could not answer.');answer.textContent=data.combined||'No answer returned.';}catch(e){answer.textContent=e.message;}finally{busy=false;}}
+document.getElementById('askButton').addEventListener('click',askDax);input.addEventListener('keydown',e=>{if(e.key==='Enter')askDax()});document.getElementById('daxWidget').addEventListener('click',()=>input.focus());
+function openApp(name){if(name==='ai'){location.href='/';return}if(name==='browser'){location.href='https://dax-ai-browser-beta.onrender.com';return}panel.classList.add('show');answer.textContent=name.charAt(0).toUpperCase()+name.slice(1)+' is a visual app shortcut in this prototype; it is not connected to a device app.';}
+document.querySelectorAll('[data-app]').forEach(b=>b.addEventListener('click',()=>openApp(b.dataset.app)));document.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>openApp(b.dataset.open)));
+document.getElementById('createProject').addEventListener('click',()=>{const name=prompt('Project name?');if(!name||!name.trim())return;const b=document.createElement('button');b.className='project';const icon=document.createElement('span');icon.textContent='📌';const title=document.createElement('b');title.textContent=name.trim();const desc=document.createElement('small');desc.textContent='Your new project space.';b.append(icon,title,desc);document.getElementById('projectGrid').append(b);});
 if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/android/sw.js').catch(()=>{}));
-fetch('/api/health',{credentials:'same-origin'}).then(r=>r.json()).then(d=>{document.getElementById('status').textContent=d.configured?.gemini?'● AI online':'● Interface ready';}).catch(()=>{document.getElementById('status').textContent='● Offline / server unavailable';});
-</script>
-</body></html>
+</script></body></html>
