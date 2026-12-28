@@ -41,6 +41,30 @@ public class MainActivity extends Activity {
 
     private boolean routeUrl(Uri uri) {
         String url = uri.toString();
+        if ("daxphone".equals(uri.getScheme())) {
+            String action = uri.getHost();
+            try {
+                if ("games".equals(action)) {
+                    startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/games")));
+                } else if ("downloads".equals(action)) {
+                    startActivity(new Intent(DownloadManager.ACTION_VIEW_DOWNLOADS));
+                } else if ("files".equals(action)) {
+                    Intent picker = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                    picker.setType("*/*");
+                    picker.addCategory(Intent.CATEGORY_OPENABLE);
+                    startActivity(picker);
+                } else if ("settings".equals(action)) {
+                    startActivity(new Intent(android.provider.Settings.ACTION_SETTINGS));
+                } else if ("camera".equals(action)) {
+                    startActivity(new Intent("android.media.action.IMAGE_CAPTURE"));
+                } else if ("calendar".equals(action)) {
+                    startActivity(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_APP_CALENDAR));
+                }
+            } catch (ActivityNotFoundException e) {
+                Toast.makeText(this, "That app is not available on this tablet.", Toast.LENGTH_SHORT).show();
+            }
+            return true;
+        }
         if (url.startsWith("https://play.google.com/store") || url.startsWith("market://")) {
             try { startActivity(new Intent(Intent.ACTION_VIEW, uri)); }
             catch (ActivityNotFoundException e) { Toast.makeText(this, "Google Play Store is not available on this device.", Toast.LENGTH_LONG).show(); }
