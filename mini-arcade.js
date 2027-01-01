@@ -165,7 +165,9 @@
   }
 
   function menu() {
-    return `<h3>🎮 Dax Mini Arcade</h3><p>Offline games – no Wi-Fi required.</p>
+    const workspace = $('offlineToolWorkspace');
+    if (workspace) workspace.classList.add('dax-arcade-active');
+    return `<div class="dax-arcade-shell"><div class="dax-arcade-hero"><span class="dax-arcade-kicker">PLAY • LEARN • HAVE FUN</span><h2>🎮 Dax Mini Arcade</h2><p>12 colourful offline games. Pick one and play!</p></div><p>Offline games – no Wi-Fi required.</p>
       <div class="hub-row">
         <button type="button" data-game="guess"><b>Guess the Number</b><br><small>Guess the secret number.</small></button>
         <button type="button" data-game="ttt"><b>Tic-Tac-Toe</b><br><small>Play against Dax.</small></button>
@@ -179,10 +181,11 @@
         <button type="button" data-game="scramble"><b>Word Scramble</b><br><small>Unscramble letters.</small></button>
         <button type="button" data-game="maths"><b>Math Sprint</b><br><small>Solve quick maths questions.</small></button>
         <button type="button" data-game="sequence"><b>Sequence Memory</b><br><small>Remember the number pattern.</small></button>
-      </div>`;
+      </div></div>`;
   }
   function openGame(name) {
     const w = $('offlineToolWorkspace'); if (!w) return;
+    w.classList.add('dax-arcade-active');
     const back = `<div class="tool-actions"><button type="button" data-game="menu">← Back to arcade</button></div>`;
     if (name === 'guess') {
       let secret = Math.floor(Math.random() * 50) + 1, tries = 0;
@@ -309,7 +312,10 @@
     const b = document.createElement('button'); b.type = 'button'; b.dataset.arcade = '1';
     b.innerHTML = '🎮<b>Mini Arcade</b><small>Twelve games, no Wi-Fi needed</small>';
     grid.append(b);
-    grid.addEventListener('click', e => { if (e.target.closest('[data-arcade]')) setTimeout(() => { const w = $('offlineToolWorkspace'); if (w) { w.innerHTML = menu(); bind(); } }, 0); });
+    grid.addEventListener('click', e => {
+      if (e.target.closest('[data-arcade]')) setTimeout(() => { const w = $('offlineToolWorkspace'); if (w) { w.innerHTML = menu(); bind(); } }, 0);
+      else { const w = $('offlineToolWorkspace'); if (w) w.classList.remove('dax-arcade-active'); }
+    });
   }
   // Also show Mini Arcade in the + menu next to the message bar.
   function installPlus() {
