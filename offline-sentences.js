@@ -1,109 +1,171 @@
 (() => {
-  const letters = "abcdefghijklmnopqrstuvwxyz".split("");
-  const TARGET = 10000, PAGE_SIZE = 10;
-  let records = [], page = 1, filtered = [], loaded = false, loading = false;
+  "use strict";
+  const LETTERS = "abcdefghijklmnopqrstuvwxyz".split("");
+  const PAGE_SIZE = 10;
+  let records = [], filtered = [], page = 1, loaded = false, loading = false;
   const $ = id => document.getElementById(id);
-  const categoryFor = (title, keywords = "") => {
-    const s = (title + " " + keywords).toLowerCase();
-    if (/history|empire|war|ancient|civilisation|civilization|kingdom|revolution|president|dynasty/.test(s)) return "History";
-    if (/planet|space|astronomy|physics|chemistry|biology|animal|plant|earth|science|energy|weather|ocean|human body/.test(s)) return "Science";
+  const clean = value => String(value || "").replace(/\s+/g, " ").trim();
+  const firstSentence = value => {
+    const text = clean(value);
+    if (!text) return "";
+    const match = text.match(/^.*?[.!?](?=\s|$)/);
+    return clean(match ? match[0] : text);
+  };
+  const categoryFor = (title, keywords, subject) => {
+    const s = (title + " " + (keywords || "") + " " + (subject || "")).toLowerCase();
+    if (/history|empire|war|ancient|civilisation|civilization|kingdom|revolution|president|dynasty|roman|egypt/.test(s)) return "History";
+    if (/planet|space|astronomy|physics|chemistry|biology|animal|plant|earth|science|energy|weather|ocean|body|cell/.test(s)) return "Science";
     if (/country|continent|city|river|mountain|island|geography|climate|capital|fiji|africa|europe|asia/.test(s)) return "Geography";
     if (/computer|internet|technology|robot|software|programming|artificial intelligence|digital/.test(s)) return "Technology";
     if (/math|number|fraction|algebra|geometry|equation/.test(s)) return "Maths";
     if (/language|grammar|writing|reading|word|literature|poem/.test(s)) return "Language";
     return "General Knowledge";
   };
-  const firstSentence = text => {
-    const clean = String(text || "").replace(/\s+/g, " ").trim();
-    if (!clean) return "";
-    const m = clean.match(/^.*?[.!?](?=\s|$)/);
-    return (m ? m[0] : clean).trim();
-  };
+  function status(message) {
+    const node = $("sentenceStatus");
+    if (node) node.textContent = message;
+  }
+  function makeRecord(topic) {
+    const title = clean(topic.title);
+    if (!title || title.includes(":") || title.length > 90) return null;
+    const answer = firstSentence(topic.definition || topic.description || topic.text || topic.longText || topic.detailedText);
+    if (answer.length < 25 || answer.length > 420) return null;
+    if (/this (study )?entry (explores|focuses)|this learning topic explores|core offline reference|looking at this part of/i.test(answer)) return null;
+    const key = title.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+    return { key: key, title: title, question: "What is " + title + "?", answer: answer,
+      category: categoryFor(title, topic.keywords, topic.subject) };
+  }
   async function loadData() {
     if (loaded || loading) return;
-    loading = true; status("Loading the offline sentence library…");
+    loading = true;
+    status("Loading the A–Z offline question-and-answer library…");
     const seen = new Set();
+    let failed = 0;
     try {
-      for (const letter of letters) {
-        const response = await fetch("/encyclopedia-" + letter + ".json");
-        if (!response.ok) continue;
-        const data = await response.json();
-        for (const topic of (data.topics || [])) {
-          const sentence = firstSentence(topic.text || topic.longText || topic.detailedText);
-          const key = sentence.toLowerCase();
-          if (sentence.length < 35 || sentence.length > 360 || seen.has(key)) continue;
-          seen.add(key);
-          records.push({ sentence, title: topic.title || "Knowledge", category: categoryFor(topic.title || "", topic.keywords || "") });
-          if (records.length >= TARGET) break;
+      for (const letter of LETTERS) {
+        let response;
+        try { response = await fetch("/encyclopedia-" + letter + ".json"); }
+        catch { failed++; continue; }
+        if (!response.ok) { failed++; continue; }
+        let data;
+        try { data = await response.json(); }
+        catch { failed++; continue; }
+        for (const topic of (Array.isArray(data.topics) ? data.topics : [])) {
+          const record = makeRecord(topic);
+          if (!record || seen.has(record.key)) continue;
+          seen.add(record.key);
+          records.push(record);
         }
-        if (records.length >= TARGET) break;
       }
+      records.sort((a, b) => a.title.localeCompare(b.title));
       loaded = true;
-      status(records.length >= TARGET ? "10,000 offline sentences ready." : records.length + " offline sentences found. More encyclopedia packs may be needed.");
+      status(records.length.toLocaleString() + " real offline questions and answers loaded." +
+        (failed ? " " + failed + " letter pack(s) could not be opened." : ""));
       render();
-    } catch (err) {
-      status("Could not load the offline library yet. Open Dax once while connected so its knowledge packs can be cached.");
+    } catch (error) {
+      status("The offline library could not be read. Reopen Dax after its encyclopedia packs are available.");
     } finally { loading = false; }
   }
-  function status(message) { const node = $("sentenceStatus"); if (node) node.textContent = message; }
+  function render() {
+    const query = clean($("sentenceSearch") && $("sentenceSearch").value).toLowerCase();
+    const category = ($("sentenceCategory") && $("sentenceCategory").value) || "All";
+    filtered = records.filter(r => (category === "All" || r.category === category) &&
+      (!query || (r.question + " " + r.answer + " " + r.title).toLowerCase().includes(query)));
+    const pages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+    page = Math.max(1, Math.min(page, pages));
+    const list = $("sentenceList");
+    if (!list) return;
+    list.replaceChildren();
+    const start = (page - 1) * PAGE_SIZE;
+    filtered.slice(start, start + PAGE_SIZE).forEach((record, index) => {
+      const card = document.createElement("article"); card.className = "sentence-card";
+      const meta = document.createElement("small");
+      meta.textContent = (start + index + 1).toLocaleString() + ". " + record.category + " · " + record.title;
+      const question = document.createElement("h3"); question.textContent = record.question;
+      const label = document.createElement("strong"); label.textContent = "Answer";
+      const answer = document.createElement("p"); answer.textContent = record.answer;
+      const use = document.createElement("button"); use.type = "button"; use.className = "primary";
+      use.textContent = "Send question to chat";
+      use.addEventListener("click", () => {
+        const input = $("message"), form = $("chatForm");
+        if (input) { input.value = record.question; input.dispatchEvent(new Event("input", { bubbles: true })); }
+        $("sentenceBrowserDialog") && $("sentenceBrowserDialog").close();
+        if (input) input.focus();
+        if (form) form.requestSubmit();
+      });
+      card.append(meta, question, label, answer, use); list.append(card);
+    });
+    $("sentencePageInfo").textContent = filtered.length
+      ? "Page " + page.toLocaleString() + " of " + pages.toLocaleString() + " · " + filtered.length.toLocaleString() + " questions"
+      : "No matching questions";
+    $("sentencePrev").disabled = page <= 1;
+    $("sentenceNext").disabled = page >= pages;
+    $("sentenceFirst").disabled = page <= 1;
+    $("sentenceLast").disabled = page >= pages;
+    $("sentencePageInput").value = String(page);
+    $("sentencePageInput").max = String(pages);
+    $("sentencePageInput").disabled = !filtered.length;
+  }
+  function goToPage() {
+    const input = $("sentencePageInput");
+    const requested = Number.parseInt(input.value, 10);
+    if (!Number.isFinite(requested)) { input.value = String(page); return; }
+    page = requested; render();
+  }
   function open() {
     const dialog = $("sentenceBrowserDialog");
     if (!dialog) return;
     if (!dialog.open) dialog.showModal();
-    if (!loaded) loadData();
-    else render();
-  }
-  function render() {
-    const query = ($("sentenceSearch")?.value || "").trim().toLowerCase();
-    const category = $("sentenceCategory")?.value || "All";
-    filtered = records.filter(r => (category === "All" || r.category === category) &&
-      (!query || (r.sentence + " " + r.title).toLowerCase().includes(query)));
-    const pages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
-    page = Math.min(Math.max(1, page), pages);
-    const list = $("sentenceList"); if (!list) return;
-    list.replaceChildren();
-    filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE).forEach((r, i) => {
-      const card = document.createElement("article"); card.className = "sentence-card";
-      const meta = document.createElement("small"); meta.textContent = r.category + " · " + r.title;
-      const body = document.createElement("p"); body.textContent = r.sentence;
-      const use = document.createElement("button"); use.type = "button"; use.className = "primary"; use.textContent = "Use in chat";
-      use.addEventListener("click", () => {
-        const input = $("message"); const form = $("chatForm");
-        if (input) { input.value = r.sentence; input.dispatchEvent(new Event("input", { bubbles: true })); }
-        $("sentenceBrowserDialog")?.close();
-        input?.focus();
-        if (form) form.requestSubmit();
-      });
-      card.append(meta, body, use); list.append(card);
-    });
-    $("sentencePageInfo").textContent = filtered.length ? "Page " + page + " of " + pages + " · " + filtered.length.toLocaleString() + " sentences" : "No matching sentences";
-    $("sentencePrev").disabled = page <= 1;
-    $("sentenceNext").disabled = page >= pages;
+    if (!loaded) loadData(); else render();
   }
   function install() {
     if ($("sentenceBrowserDialog")) return;
     const button = document.createElement("button");
     button.type = "button"; button.className = "side-row"; button.id = "browseSentencesBtn";
-    button.textContent = "📚 Browse 10,000 Offline Sentences";
+    button.textContent = "📚 Offline Sentences: Questions & Answers";
     const anchor = $("offlineToolsBtn");
-    if (anchor?.parentNode) anchor.insertAdjacentElement("afterend", button);
+    if (anchor && anchor.parentNode) anchor.insertAdjacentElement("afterend", button);
     button.addEventListener("click", open);
-    const dialog = document.createElement("dialog"); dialog.id = "sentenceBrowserDialog"; dialog.className = "settings-dialog sentence-browser";
-    dialog.innerHTML = '<div class="settings-inner"><div class="dialog-head"><div><span class="eyebrow">OFFLINE KNOWLEDGE</span><h2>Browse 10,000 Offline Sentences</h2></div><button type="button" class="close" id="sentenceClose" aria-label="Close">×</button></div><p class="muted">Browse sentences extracted from Dax’s offline encyclopedia. Search, filter by topic, or jump to a random sentence.</p><div class="sentence-controls"><input id="sentenceSearch" type="search" placeholder="Search sentences or topics…" aria-label="Search sentences"><select id="sentenceCategory" aria-label="Filter category"><option>All</option><option>Science</option><option>History</option><option>Geography</option><option>Technology</option><option>Maths</option><option>Language</option><option>General Knowledge</option></select><button type="button" id="sentenceRandom">🎲 Random</button></div><p id="sentenceStatus" class="who" role="status">Ready to load offline sentences.</p><div id="sentenceList" class="sentence-list"></div><div class="sentence-pagination"><button type="button" id="sentencePrev">← Previous</button><strong id="sentencePageInfo">Page 1</strong><button type="button" id="sentenceNext">Next →</button></div></div>';
+    const dialog = document.createElement("dialog");
+    dialog.id = "sentenceBrowserDialog"; dialog.className = "settings-dialog sentence-browser";
+    dialog.innerHTML =
+      '<div class="settings-inner">' +
+      '<div class="dialog-head"><div><span class="eyebrow">OFFLINE KNOWLEDGE</span><h2>Offline Sentences: Questions &amp; Answers</h2></div><button type="button" class="close" id="sentenceClose" aria-label="Close">×</button></div>' +
+      '<p class="muted">Browse real questions and answers made from Dax’s saved A–Z encyclopedia. Search by topic, filter by subject, or move directly between pages. Works offline when the encyclopedia packs are cached.</p>' +
+      '<div class="sentence-controls"><input id="sentenceSearch" type="search" placeholder="Search questions, answers or topics…" aria-label="Search questions and answers">' +
+      '<select id="sentenceCategory" aria-label="Filter category"><option>All</option><option>Science</option><option>History</option><option>Geography</option><option>Technology</option><option>Maths</option><option>Language</option><option>General Knowledge</option></select>' +
+      '<button type="button" id="sentenceRandom">🎲 Random question</button></div>' +
+      '<p id="sentenceStatus" class="who" role="status">Ready to load offline questions and answers.</p>' +
+      '<div id="sentenceList" class="sentence-list"></div>' +
+      '<nav class="sentence-pagination" aria-label="Question pages"><button type="button" id="sentenceFirst">First</button><button type="button" id="sentencePrev">← Previous</button>' +
+      '<span id="sentencePageInfo">Page 1</span><label class="sentence-jump">Go to page <input id="sentencePageInput" type="number" min="1" value="1" inputmode="numeric"></label>' +
+      '<button type="button" id="sentenceGo">Go</button><button type="button" id="sentenceNext">Next →</button><button type="button" id="sentenceLast">Last</button></nav></div>';
     document.body.append(dialog);
     $("sentenceClose").addEventListener("click", () => dialog.close());
     $("sentenceSearch").addEventListener("input", () => { page = 1; render(); });
     $("sentenceCategory").addEventListener("change", () => { page = 1; render(); });
     $("sentencePrev").addEventListener("click", () => { page--; render(); });
     $("sentenceNext").addEventListener("click", () => { page++; render(); });
+    $("sentenceFirst").addEventListener("click", () => { page = 1; render(); });
+    $("sentenceLast").addEventListener("click", () => { page = Math.ceil(filtered.length / PAGE_SIZE); render(); });
+    $("sentenceGo").addEventListener("click", goToPage);
+    $("sentencePageInput").addEventListener("keydown", event => { if (event.key === "Enter") goToPage(); });
     $("sentenceRandom").addEventListener("click", () => {
-      if (!records.length) return;
-      const item = records[Math.floor(Math.random() * records.length)];
-      $("sentenceSearch").value = ""; $("sentenceCategory").value = "All"; page = Math.floor(records.indexOf(item) / PAGE_SIZE) + 1; render();
+      if (!filtered.length) return;
+      page = Math.floor(Math.random() * filtered.length / PAGE_SIZE) + 1; render();
     });
   }
   const style = document.createElement("style");
-  style.textContent = '.sentence-browser{width:min(900px,96vw);max-width:900px}.sentence-controls{display:grid;grid-template-columns:minmax(0,1fr) 170px auto;gap:8px;margin:14px 0}.sentence-controls input,.sentence-controls select,.sentence-controls button,.sentence-pagination button{min-width:0;padding:11px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--text)}.sentence-list{display:grid;gap:9px;max-height:48vh;overflow:auto}.sentence-card{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--panel)}.sentence-card small{color:var(--muted)}.sentence-card p{line-height:1.5;margin:8px 0}.sentence-card button{padding:7px 11px}.sentence-pagination{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px}.sentence-pagination strong{font-size:12px;text-align:center}.sentence-pagination button:disabled{opacity:.4;cursor:not-allowed}@media(max-width:600px){.sentence-controls{grid-template-columns:1fr 1fr}.sentence-controls input{grid-column:1/-1}.sentence-pagination strong{font-size:10px}}';
+  style.textContent = '.sentence-browser{width:min(960px,96vw);max-width:960px;max-height:94vh}' +
+    '.sentence-controls{display:grid;grid-template-columns:minmax(0,1fr) 170px auto;gap:8px;margin:14px 0}' +
+    '.sentence-controls input,.sentence-controls select,.sentence-controls button,.sentence-pagination button,.sentence-jump input{min-width:0;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--text)}' +
+    '.sentence-list{display:grid;gap:9px;max-height:53vh;overflow:auto;overscroll-behavior:contain}' +
+    '.sentence-card{border:1px solid var(--line);border-radius:12px;padding:13px;background:var(--panel)}' +
+    '.sentence-card small{color:var(--muted)}.sentence-card h3{font-size:16px;margin:9px 0}.sentence-card p{line-height:1.5;margin:6px 0 10px}.sentence-card button{padding:8px 11px}' +
+    '.sentence-pagination{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:7px;margin-top:12px}' +
+    '.sentence-pagination span{font-size:12px;text-align:center}.sentence-pagination button:disabled{opacity:.4;cursor:not-allowed}.sentence-jump{display:flex;align-items:center;gap:5px;font-size:12px}.sentence-jump input{width:76px}' +
+    '@media(max-width:600px){.sentence-controls{grid-template-columns:1fr 1fr}.sentence-controls input{grid-column:1/-1}.sentence-pagination{gap:5px}.sentence-pagination button{padding:8px;font-size:12px}}';
   document.head.append(style);
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", install); else install();
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", install);
+  else install();
 })();
