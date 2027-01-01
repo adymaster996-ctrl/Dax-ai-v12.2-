@@ -91,7 +91,7 @@
     const query = clean($("sentenceSearch") && $("sentenceSearch").value).toLowerCase();
     const category = ($("sentenceCategory") && $("sentenceCategory").value) || "All";
     filtered = records.filter(r => (category === "All" || r.category === category) &&
-      (!query || (r.question + " " + r.answer + " " + r.title).toLowerCase().includes(query)));
+      (!query || (r.question + " " + r.answer).toLowerCase().includes(query)));
     const pages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
     page = Math.max(1, Math.min(page, pages));
     const list = $("sentenceList");
@@ -101,7 +101,7 @@
     filtered.slice(start, start + PAGE_SIZE).forEach((record, index) => {
       const card = document.createElement("article"); card.className = "sentence-card";
       const meta = document.createElement("small");
-      meta.textContent = (start + index + 1).toLocaleString() + ". " + record.category + " · " + record.title;
+      meta.textContent = (start + index + 1).toLocaleString() + ". " + record.category;
       const question = document.createElement("h3"); question.textContent = record.question;
       const label = document.createElement("strong"); label.textContent = "Answer";
       const answer = document.createElement("p"); answer.textContent = record.answer;
@@ -152,7 +152,7 @@
     dialog.innerHTML =
       '<div class="settings-inner">' +
       '<div class="dialog-head"><div><span class="eyebrow">OFFLINE KNOWLEDGE</span><h2>Offline Sentences: Questions &amp; Answers</h2></div><button type="button" class="close" id="sentenceClose" aria-label="Close">×</button></div>' +
-      '<p class="muted">Browse real questions and answers made from Dax’s saved A–Z encyclopedia. Search by topic, filter by subject, or move directly between pages. Works offline when the encyclopedia packs are cached.</p>' +
+      '<p class="muted">Each card shows a sentence-style question and its answer only — no separate topic description. Search the questions or answers, filter by subject, or move directly between pages. Works offline when the encyclopedia packs are cached.</p>' +
       '<div class="sentence-controls"><input id="sentenceSearch" type="search" placeholder="Search questions, answers or topics…" aria-label="Search questions and answers">' +
       '<select id="sentenceCategory" aria-label="Filter category"><option>All</option><option>Science</option><option>History</option><option>Geography</option><option>Technology</option><option>Maths</option><option>Language</option><option>General Knowledge</option></select>' +
       '<button type="button" id="sentenceRandom">🎲 Random question</button></div>' +
