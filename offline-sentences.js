@@ -123,6 +123,22 @@
     $("sentencePageInfo").textContent = filtered.length
       ? "Page " + page.toLocaleString() + " of " + pages.toLocaleString() + " · " + filtered.length.toLocaleString() + " questions"
       : "No matching questions";
+    const pageNumbers = $("sentencePageNumbers");
+    if (pageNumbers) {
+      pageNumbers.replaceChildren();
+      const firstNumber = Math.max(1, Math.min(page - 2, pages - 4));
+      const lastNumber = Math.min(pages, firstNumber + 4);
+      for (let number = firstNumber; number <= lastNumber; number++) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = String(number);
+        button.setAttribute("aria-label", "Go to page " + number);
+        button.setAttribute("aria-current", number === page ? "page" : "false");
+        button.disabled = number === page;
+        button.addEventListener("click", () => { page = number; render(); });
+        pageNumbers.append(button);
+      }
+    }
     $("sentencePrev").disabled = page <= 1;
     $("sentenceNext").disabled = page >= pages;
     $("sentenceFirst").disabled = page <= 1;
@@ -163,7 +179,7 @@
       '<p id="sentenceStatus" class="who" role="status">Ready to load offline questions and answers.</p>' +
       '<div id="sentenceList" class="sentence-list"></div>' +
       '<nav class="sentence-pagination" aria-label="Question pages"><button type="button" id="sentenceFirst">First</button><button type="button" id="sentencePrev">← Previous</button>' +
-      '<span id="sentencePageInfo">Page 1</span><label class="sentence-jump">Go to page <input id="sentencePageInput" type="number" min="1" value="1" inputmode="numeric"></label>' +
+      '<span id="sentencePageInfo">Page 1</span><div id="sentencePageNumbers" class="sentence-page-numbers" aria-label="Nearby page numbers"></div><label class="sentence-jump">Go to page <input id="sentencePageInput" type="number" min="1" value="1" inputmode="numeric"></label>' +
       '<button type="button" id="sentenceGo">Go</button><button type="button" id="sentenceNext">Next →</button><button type="button" id="sentenceLast">Last</button></nav></div>';
     document.body.append(dialog);
     $("sentenceClose").addEventListener("click", () => dialog.close());
@@ -182,6 +198,9 @@
   }
   const style = document.createElement("style");
   style.textContent = '.sentence-browser{width:min(960px,96vw);max-width:960px;max-height:94vh}' +
+    '.sentence-page-numbers{display:flex;gap:5px;align-items:center;justify-content:center;flex-wrap:wrap}' +
+    '.sentence-page-numbers button{min-width:34px;padding:6px 9px}' +
+    '.sentence-page-numbers button[aria-current="page"]{font-weight:700;outline:2px solid currentColor}' +
     '.sentence-controls{display:grid;grid-template-columns:minmax(0,1fr) 170px auto;gap:8px;margin:14px 0}' +
     '.sentence-controls input,.sentence-controls select,.sentence-controls button,.sentence-pagination button,.sentence-jump input{min-width:0;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--text)}' +
     '.sentence-list{display:grid;gap:9px;max-height:53vh;overflow:auto;overscroll-behavior:contain}' +
