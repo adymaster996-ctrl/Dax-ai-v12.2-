@@ -20,7 +20,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 // Serve only the browser app's known assets. Do not expose the repository root,
 // server source, environment files, database files, or other private files.
 const PUBLIC_ASSETS = new Set([
-  "styles.css", "app.js", "offline.js", "offline-tools.js", "extra-tools.js",
+  "styles.css", "app.js", "offline-sentences.js", "offline.js", "offline-tools.js", "extra-tools.js",
   "offline-hub.js", "offline-language.js", "offline-study.js", "online-advanced.js",
   "mini-arcade.js", "thesaurus.json", "formulas.json", "v9-features.js",
   "v11-features.json", "dax-self-awareness.json", "v11-tools.js", "tutor.js",
