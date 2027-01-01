@@ -25,20 +25,32 @@
     const node = $("sentenceStatus");
     if (node) node.textContent = message;
   }
-  function makeRecord(topic) {
-    // Only use the main encyclopedia entry. Section headings such as
-    // "Connections", "Features", and "Everyday examples" are not questions.
+  function makeRecords(topic) {
+    // Use only main entries, never generated subsection headings.
     const title = clean(topic.title);
-    if (!title || title.length > 100 || title.includes(":")) return null;
-    const source = clean(topic.definition || topic.text || topic.description || "");
-    const answer = firstSentence(source);
-    if (answer.length < 35 || answer.length > 500) return null;
-    // Reject instructional filler and topic-description placeholders.
-    if (/^(this (entry|study entry|learning topic)|this section|connections focuses|everyday examples focuses|features focuses|importance focuses|history and development focuses)/i.test(answer)) return null;
-    if (/\b(this entry explores|this study entry explores|this learning topic explores|helps organise the topic|helps organize the topic|this part explores)\b/i.test(answer)) return null;
-    const question = /^(who|what)\b/i.test(title) ? "What is " + title + "?" : "What is " + title + "?";
-    const key = (question + " " + answer).toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
-    return { key, title, question, answer, category: categoryFor(title, topic.keywords, topic.subject) };
+    if (!title || title.length > 100 || title.includes(":")) return [];
+    const fields = [
+      ["definition", "What is " + title + "?"],
+      ["text", "What is " + title + "?"],
+      ["characteristics", "What are the main characteristics of " + title + "?"],
+      ["background", "What is the background of " + title + "?"],
+      ["history", "What is the history of " + title + "?"]
+    ];
+    const output = [];
+    const local = new Set();
+    for (const [field, question] of fields) {
+      const answer = firstSentence(topic[field]);
+      if (answer.length < 35 || answer.length > 500) continue;
+      // Exclude auto-written learning-topic filler rather than presenting it as fact.
+      if (/^(this (entry|study entry|learning topic)|this section|connections focuses|everyday examples focuses|features focuses|importance focuses|history and development focuses)/i.test(answer)) continue;
+      if (/\b(this entry explains|this study entry explains|this learning topic explores|this entry explores|helps organise the topic|helps organize the topic|this part explores)\b/i.test(answer)) continue;
+      if (/^(it looks at how the idea or word can be recognised|it explores how the topic relates)/i.test(answer)) continue;
+      const key = (question + " " + answer).toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+      if (local.has(key)) continue;
+      local.add(key);
+      output.push({ key, title, question, answer, category: categoryFor(title, topic.keywords, topic.subject) });
+    }
+    return output;
   }
   async function loadData() {
     if (loaded || loading) return;
@@ -56,17 +68,18 @@
         try { data = await response.json(); }
         catch { failed++; continue; }
         for (const topic of (Array.isArray(data.topics) ? data.topics : [])) {
-          const record = makeRecord(topic);
-          if (!record || seen.has(record.key)) continue;
-          seen.add(record.key);
-          records.push(record);
+          for (const record of makeRecords(topic)) {
+            if (seen.has(record.key)) continue;
+            seen.add(record.key);
+            records.push(record);
+          }
         }
       }
       records.sort((a, b) => a.title.localeCompare(b.title));
       // The library is capped at 10,000 distinct factual Q&A cards.
       records = records.slice(0, 10000);
       loaded = true;
-      status(records.length.toLocaleString() + " distinct offline question-and-answer pairs loaded from main encyclopedia entries (no section-template cards). " +
+      status(records.length.toLocaleString() + " distinct offline question-and-answer pairs loaded from factual main-entry fields (definition, characteristics, background and history; section-template cards excluded). " +
         Math.ceil(records.length / PAGE_SIZE).toLocaleString() + " pages available at 10 per page." +
         (failed ? " " + failed + " letter pack(s) could not be opened." : ""));
       render();
