@@ -1,8 +1,8 @@
 // Dax AI V12 service worker. The A-Z encyclopedia packs are cached during install
 // so the offline knowledge base is ready without needing a first online lookup.
-const CACHE = 'dax-ai-v12-15-2026-12-23-fix1';
+const CACHE = 'dax-ai-v12-16-2027-01-01-sentences';
 const SHELL = [
-  '/', '/styles.css', '/offline.js', '/offline-tools.js', '/extra-tools.js',
+  '/', '/styles.css', '/offline-sentences.js', '/offline.js', '/offline-tools.js', '/extra-tools.js',
   '/offline-hub.js', '/offline-language.js', 
   '/offline-study.js', '/online-advanced.js', '/mini-arcade.js',
 '/thesaurus.json', '/formulas.json', '/app.js',
