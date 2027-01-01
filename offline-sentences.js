@@ -28,12 +28,12 @@
   function makeRecords(topic) {
     // Use only main entries, never generated subsection headings.
     const title = clean(topic.title);
-    if (!title || title.length > 100 || title.includes(":")) return [];
+    if (!title || title.length > 100 || title.includes(":") || /\\s+[—–]\\s+/.test(title)) return [];
     const fields = [
-      ["definition", "What is " + title + "?"],
+      ["definition", "What does " + title + " mean?"],
       ["text", "What is " + title + "?"],
       ["characteristics", "What are the main characteristics of " + title + "?"],
-      ["background", "What is the background of " + title + "?"],
+      ["background", "What background information is important about " + title + "?"],
       ["history", "What is the history of " + title + "?"]
     ];
     const output = [];
