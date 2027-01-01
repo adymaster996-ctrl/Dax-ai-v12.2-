@@ -26,14 +26,30 @@
     if (node) node.textContent = message;
   }
   function makeRecord(topic) {
-    const title = clean(topic.title);
-    if (!title || title.includes(":") || title.length > 90) return null;
-    const answer = firstSentence(topic.definition || topic.description || topic.text || topic.longText || topic.detailedText);
-    if (answer.length < 25 || answer.length > 420) return null;
-    if (/this (study )?entry (explores|focuses)|this learning topic explores|core offline reference|looking at this part of/i.test(answer)) return null;
-    const key = title.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
-    return { key: key, title: title, question: "What is " + title + "?", answer: answer,
-      category: categoryFor(title, topic.keywords, topic.subject) };
+    const fullTitle = clean(topic.title);
+    if (!fullTitle || fullTitle.length > 120) return null;
+    const split = fullTitle.split(":");
+    const base = clean(split.shift());
+    const detail = clean(split.join(":")).toLowerCase();
+    if (!base) return null;
+    const sourceText = [topic.definition, topic.text, topic.longText, topic.detailedText, topic.description]
+      .filter(Boolean).join(" ");
+    const candidates = String(sourceText).split(/(?<=[.!?])\\s+/).map(clean);
+    const answer = candidates.find(s => s.length >= 25 && s.length <= 420 &&
+      !/this (study )?entry (explores|focuses)|this learning topic explores|core offline reference|looking at this part of|^connections focuses|^everyday examples focuses/i.test(s));
+    if (!answer) return null;
+    let question;
+    if (/^connections$/.test(detail)) question = "How is " + base + " connected to other subjects?";
+    else if (/^everyday examples$|^examples$/.test(detail)) question = "What are some examples of " + base + "?";
+    else if (/^features$|^characteristics$/.test(detail)) question = "What are the main features of " + base + "?";
+    else if (/^how it works$|^processes and behaviour$/.test(detail)) question = "How does " + base + " work?";
+    else if (/^importance$|^why it matters$/.test(detail)) question = "Why is " + base + " important?";
+    else if (/^history and development$|^history$/.test(detail)) question = "How has " + base + " developed over time?";
+    else if (/^definition$|^meaning$/.test(detail)) question = "What does " + base + " mean?";
+    else question = "What is " + base + "?";
+    const key = (question + " " + answer).toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+    return { key: key, title: fullTitle, question: question, answer: answer,
+      category: categoryFor(base, topic.keywords, topic.subject) };
   }
   async function loadData() {
     if (loaded || loading) return;
@@ -59,7 +75,8 @@
       }
       records.sort((a, b) => a.title.localeCompare(b.title));
       loaded = true;
-      status(records.length.toLocaleString() + " real offline questions and answers loaded." +
+      status(records.length.toLocaleString() + " offline questions and answers loaded from real encyclopedia text. " +
+        Math.ceil(records.length / PAGE_SIZE).toLocaleString() + " pages available at 10 per page." +
         (failed ? " " + failed + " letter pack(s) could not be opened." : ""));
       render();
     } catch (error) {
