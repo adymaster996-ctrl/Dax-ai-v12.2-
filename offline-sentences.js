@@ -26,24 +26,28 @@
     if (node) node.textContent = message;
   }
   function makeRecords(topic) {
-    // Use only main entries, never generated subsection headings.
+    // Keep real encyclopedia headwords only; generated study-page titles are not headwords.
     const title = clean(topic.title);
-    if (!title || title.length > 100 || title.includes(":") || /\\s+[—–]\\s+/.test(title)) return [];
+    if (!title || title.length > 100 || title.includes(":") ||
+        /[—–]\s*(basic facts|overview|meaning|examples|characteristics|uses)/i.test(title) ||
+        /\b(and examples|and its uses|in everyday life|in communication)\b/i.test(title)) return [];
     const fields = [
-      ["definition", "What does " + title + " mean?"],
       ["text", "What is " + title + "?"],
+      ["definition", "What is " + title + "?"],
       ["characteristics", "What are the main characteristics of " + title + "?"],
-      ["background", "What background information is important about " + title + "?"],
+      ["background", "What is the background of " + title + "?"],
       ["history", "What is the history of " + title + "?"]
     ];
     const output = [];
     const local = new Set();
     for (const [field, question] of fields) {
-      const answer = firstSentence(topic[field]);
+      const raw = clean(topic[field]);
+      const answer = firstSentence(raw);
       if (answer.length < 35 || answer.length > 500) continue;
-      // Exclude auto-written learning-topic filler rather than presenting it as fact.
+      // Reject generated descriptions and study-page filler; retain concise factual statements.
       if (/^(this (entry|study entry|learning topic)|this section|connections focuses|everyday examples focuses|features focuses|importance focuses|history and development focuses)/i.test(answer)) continue;
-      if (/\b(this entry explains|this study entry explains|this learning topic explores|this entry explores|helps organise the topic|helps organize the topic|this part explores)\b/i.test(answer)) continue;
+      if (/\b(this entry explains the term as part of the offline learning reference|this learning topic explores|helps organise the topic|helps organize the topic|this part explores)\b/i.test(answer)) continue;
+      if (/\bis a (basic|important|useful) topic that can be explored\b/i.test(answer)) continue;
       if (/^(it looks at how the idea or word can be recognised|it explores how the topic relates)/i.test(answer)) continue;
       const key = (question + " " + answer).toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
       if (local.has(key)) continue;
